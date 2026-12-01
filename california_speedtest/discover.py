@@ -1,27 +1,16 @@
-import re
 import speedtest
-import sys
-
+from collections import Counter
+import math
 def main():
-    client = speedtest.Speedtest(timeout=10, secure=True)
+    client = speedtest.Speedtest(timeout=15, secure=True)
+    info = client.config.get("client", {})
+    print("Client metadata:", {k: info.get(k) for k in ("isp","lat","lon","country")})
     servers = client.get_servers()
-    candidates = []
-    for distance, group in servers.items():
-        for server in group:
-            if server.get("country") == "United States" and re.search(r",\s*CA\s*$", server.get("name", ""), re.I):
-                candidates.append((distance, server))
-    print("California candidates:", len(candidates))
-    for distance, server in sorted(candidates, key=lambda item: item[0]):
-        print(server["id"], server["name"], server["sponsor"], round(distance, 1), "km")
-    if not candidates:
-        print("No eligible servers; no bandwidth test performed.")
-        return 1
-    print("Discovery complete; no download or upload test performed.")
-    return 0
-
+    rows = sorted([(d,s) for d,g in servers.items() for s in g],key=lambda x:x[0])
+    print("Total servers:",len(rows))
+    print("Countries:",Counter(s.get("country") for d,s in rows))
+    for d,s in rows[:30]:
+        print(round(d,1), "km", {k:s.get(k) for k in ("id","name","country","cc","sponsor","lat","lon")})
+    print("Discovery finished; no bandwidth test performed.")
 if __name__ == "__main__":
-    try:
-        sys.exit(main())
-    except Exception as exc:
-        print("Discovery failed:", str(exc))
-        sys.exit(1)
+    main()
