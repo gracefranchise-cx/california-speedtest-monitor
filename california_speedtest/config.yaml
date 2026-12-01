@@ -1,5 +1,5 @@
 name: California Speedtest Sandbox
-version: '0.1.0'
+version: '0.1.1'
 slug: california_speedtest
 description: California server discovery only
 arch:
